@@ -104,6 +104,7 @@ export const stripColors: ((m: TProstoLoggerMessageBase) => TProstoLoggerMessage
 }
 
 function safeStringify(obj: unknown) {
+    if (obj === null || obj === undefined) return String(obj)
     const objType = getObjType(obj as TObject)
     try {
         return objType + ' ' + JSON.stringify(obj)

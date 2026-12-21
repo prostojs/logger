@@ -1,4 +1,5 @@
 import { TConsoleBase } from './base.types'
+import { coloredConsole } from './console.transport'
 import { ProstoLogger, TProstoLoggerTransport, TProstoLoggerTransportFn } from './logger'
 
 const logger = new ProstoLogger({
@@ -59,5 +60,51 @@ describe('logger', () => {
         })
         logger.log('test')
         expect(classBasedTransportFn).toHaveBeenCalledTimes(1)
+    })
+    it('must log null and undefined', () => {
+        const lines: string[] = []
+        const logger = new ProstoLogger({
+            persistLevel: 6,
+            transports: [m => void lines.push(coloredConsole(m))],
+        })
+        logger.log('user is', undefined, null)
+        logger.log(undefined)
+        logger.debug(null)
+        const msgs = logger.getMessages()
+        expect(msgs[0].messages).toEqual(['user is', undefined, null])
+        expect(msgs[1].messages).toEqual([undefined])
+        expect(lines[0]).toContain('user is\nundefined\nnull')
+        expect(lines[2]).toContain('null')
+    })
+    it('must keep a plain object that has a "stack" field', () => {
+        const logger = new ProstoLogger({ persistLevel: 6 })
+        const serialized = { message: 'remote', stack: 'at remote.js:1' }
+        logger.error('failed', serialized)
+        const [msg] = logger.getMessages()
+        expect(msg.messages).toEqual(['failed', serialized])
+        expect(msg.stack).toBeUndefined()
+        expect(coloredConsole(msg)).toContain('at remote.js:1')
+    })
+    it('must move an error to the stack, or print it when it has none', () => {
+        const logger = new ProstoLogger({ persistLevel: 6 })
+        const bare = new Error('no stack')
+        bare.stack = undefined
+        logger.error('failed', new Error('boom'), bare)
+        const [msg] = logger.getMessages()
+        expect(msg.messages).toEqual(['failed', '[Error]: no stack'])
+        expect(msg.stack?.[0]).toEqual('Error: boom')
+    })
+    it('must respect a level mapped to index 0', () => {
+        const logger = new ProstoLogger({ persistLevel: 6, levels: ['trace', 'warn', 'error'] })
+        logger.trace('t')
+        logger.error('e')
+        expect(logger.getMessages().map(m => [m.level, m.type])).toEqual([[0, 'trace'], [2, 'error']])
+    })
+    it('must respect level 0 of a child logger', () => {
+        const logger = new ProstoLogger({ persistLevel: 6 })
+        const child = logger.createTopic('child', 0)
+        child.error('filtered')
+        child.fatal('kept')
+        expect(logger.getMessages().map(m => m.type)).toEqual(['fatal'])
     })
 })

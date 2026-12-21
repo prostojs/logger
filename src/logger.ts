@@ -27,7 +27,7 @@ export class ProstoLogger<T extends TObject = Record<string, never>> implements 
             level,
             type: this.levels[level] || '',
             messages: args
-                .filter(a => (!(a instanceof Error) && !(a as Error).stack))
+                .filter(a => !(a instanceof Error && a.stack))
                 .map(a => textTypes.includes((typeof a)) ? String(a) : a instanceof Error ? `[Error]: ${ a.message }` : a as string),
             timestamp: new Date(),
         }
@@ -53,31 +53,31 @@ export class ProstoLogger<T extends TObject = Record<string, never>> implements 
     }
 
     fatal(...args: any[]) {
-        this.pushMessage(this.mappedLevels.get('fatal') || 0, args, this.topic)
+        this.pushMessage(this.mappedLevels.get('fatal') ?? 0, args, this.topic)
     }
 
     error(...args: any[]) {
-        this.pushMessage(this.mappedLevels.get('error') || 1, args, this.topic)
+        this.pushMessage(this.mappedLevels.get('error') ?? 1, args, this.topic)
     }
 
     warn(...args: any[]) {
-        this.pushMessage(this.mappedLevels.get('warn') || 2, args, this.topic)
+        this.pushMessage(this.mappedLevels.get('warn') ?? 2, args, this.topic)
     }
 
     log(...args: any[]) {
-        this.pushMessage(this.mappedLevels.get('log') || 3, args, this.topic)
+        this.pushMessage(this.mappedLevels.get('log') ?? 3, args, this.topic)
     }
 
     info(...args: any[]) {
-        this.pushMessage(this.mappedLevels.get('info') || 4, args, this.topic)
+        this.pushMessage(this.mappedLevels.get('info') ?? 4, args, this.topic)
     }
 
     debug(...args: any[]) {
-        this.pushMessage(this.mappedLevels.get('debug') || 5, args, this.topic)
+        this.pushMessage(this.mappedLevels.get('debug') ?? 5, args, this.topic)
     }
 
     trace(...args: any[]) {
-        this.pushMessage(this.mappedLevels.get('trace') || 6, args, this.topic)
+        this.pushMessage(this.mappedLevels.get('trace') ?? 6, args, this.topic)
     }
 
     /**
@@ -89,7 +89,7 @@ export class ProstoLogger<T extends TObject = Record<string, never>> implements 
     createTopic(topic: string, level?: number) {
         return new ProstoLogger<T>({
             ...(this.options || {}),
-            level: level || (this.options || { level }).level,
+            level: level ?? this.options?.level,
             parent: this,
         }, topic)
     }
