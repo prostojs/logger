@@ -1,3 +1,10 @@
+## [0.4.4](https://github.com/prostojs/logger/compare/v0.4.3...v0.4.4) (2026-12-21)
+
+
+### Bug Fixes
+
+* null arguments, level 0 mappings and topics, errors without a stack ([18621f2](https://github.com/prostojs/logger/commit/18621f2d37009712ea61c087259624c740260e84))
+
 ## [0.4.3](https://github.com/prostojs/logger/compare/v0.4.2...v0.4.3) (2024-12-27)
 
 
